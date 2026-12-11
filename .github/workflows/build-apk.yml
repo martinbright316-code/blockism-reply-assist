@@ -6,6 +6,9 @@ on:
 jobs:
   apk:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: blockism
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -26,4 +29,4 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: BlockismReplyAssist-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: blockism/app/build/outputs/apk/debug/app-debug.apk
