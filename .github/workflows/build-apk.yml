@@ -8,12 +8,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Unzip project
+        run: unzip -qo *.zip
+      - name: Create gradle.properties
+        run: |
+          printf "android.useAndroidX=true\nandroid.nonTransitiveRClass=true\norg.gradle.jvmargs=-Xmx3g\nkotlin.code.style=official\n" > blockism/gradle.properties
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: "17" }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: "8.7" }
       - name: Add sherpa-onnx (native libs + Kotlin API)
         run: |
+          cd blockism
           V=v1.12.23
           wget -q https://github.com/k2-fsa/sherpa-onnx/releases/download/$V/sherpa-onnx-$V-android.tar.bz2
           mkdir -p /tmp/so && tar xf sherpa-onnx-$V-android.tar.bz2 -C /tmp/so
@@ -22,8 +28,9 @@ jobs:
           git clone -q --depth 1 --branch $V https://github.com/k2-fsa/sherpa-onnx.git /tmp/sherpa
           mkdir -p app/src/main/java/com/k2fsa/sherpa/onnx
           cp /tmp/sherpa/sherpa-onnx/kotlin-api/*.kt app/src/main/java/com/k2fsa/sherpa/onnx/
-      - run: gradle assembleDebug --no-daemon
+      - name: Build
+        run: cd blockism && gradle assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: BlockismReplyAssist-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: blockism/app/build/outputs/apk/debug/app-debug.apk
