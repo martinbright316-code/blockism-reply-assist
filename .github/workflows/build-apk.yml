@@ -8,8 +8,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Unzip project
-        run: unzip -qo *.zip
+        with:
+          fetch-depth: 0
+      - name: Unzip newest project zip
+        run: |
+          newest=""; t=0
+          for z in *.zip; do
+            c=$(git log -1 --format=%ct -- "$z")
+            if [ "$c" -gt "$t" ]; then t=$c; newest="$z"; fi
+          done
+          echo "Using: $newest"
+          unzip -qo "$newest"
       - name: Create gradle.properties
         run: |
           printf "android.useAndroidX=true\nandroid.nonTransitiveRClass=true\norg.gradle.jvmargs=-Xmx3g\nkotlin.code.style=official\n" > blockism/gradle.properties
